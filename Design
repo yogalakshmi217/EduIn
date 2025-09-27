@@ -1,0 +1,331 @@
+1)Behavioral Design Patterns
+a. Observer Pattern
+Use Case: A Weather Station that notifies multiple displays (e.g., phone, TV, website) when weather data changes.
+
+interface WeatherStation {
+    void addObserver(WeatherObserver observer);
+    void removeObserver(WeatherObserver observer);
+    void notifyObservers();
+    void setMeasurements(float temperature, float humidity, float pressure);
+}
+
+interface WeatherObserver {
+    void update(float temperature, float humidity, float pressure);
+}
+
+class WeatherData implements WeatherStation {
+    private List<WeatherObserver> observers = new ArrayList<>();
+    private float temperature;
+    private float humidity;
+    private float pressure;
+
+    @Override
+    public void addObserver(WeatherObserver observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void removeObserver(WeatherObserver observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers() {
+        for (WeatherObserver observer : observers) {
+            observer.update(temperature, humidity, pressure);
+        }
+    }
+
+    @Override
+    public void setMeasurements(float temperature, float humidity, float pressure) {
+        this.temperature = temperature;
+        this.humidity = humidity;
+        this.pressure = pressure;
+        notifyObservers();
+    }
+}
+
+
+class PhoneDisplay implements WeatherObserver {
+    @Override
+    public void update(float temperature, float humidity, float pressure) {
+        System.out.printf("Phone Display: Temperature=%.1f°C, Humidity=%.1f%%, Pressure=%.1f\n",
+                          temperature, humidity, pressure);
+    }
+}
+
+
+public class Main {
+    public static void main(String[] args) {
+        WeatherData weatherData = new WeatherData();
+        WeatherObserver phoneDisplay = new PhoneDisplay();
+        weatherData.addObserver(phoneDisplay);
+
+        weatherData.setMeasurements(25.5f, 65.0f, 1013.2f);
+    }
+}
+b. Strategy Pattern
+Use Case: A Payment Processor that supports multiple payment methods (e.g., credit card, PayPal, UPI).
+
+interface PaymentStrategy {
+    void pay(float amount);
+}
+
+
+class CreditCardPayment implements PaymentStrategy {
+    @Override
+    public void pay(float amount) {
+        System.out.printf("Paid $%.2f using Credit Card.\n", amount);
+    }
+}
+
+class PayPalPayment implements PaymentStrategy {
+    @Override
+    public void pay(float amount) {
+        System.out.printf("Paid $%.2f using PayPal.\n", amount);
+    }
+}
+
+class PaymentProcessor {
+    private PaymentStrategy strategy;
+
+    public void setStrategy(PaymentStrategy strategy) {
+        this.strategy = strategy;
+    }
+
+    public void processPayment(float amount) {
+        strategy.pay(amount);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        PaymentProcessor processor = new PaymentProcessor();
+        processor.setStrategy(new CreditCardPayment());
+        processor.processPayment(100.50f);
+
+        processor.setStrategy(new PayPalPayment());
+        processor.processPayment(75.25f);
+    }
+}
+2. Creational Design Patterns (2 Use Cases)
+a. Factory Method Pattern
+Use Case: A Document Application that creates different types of documents (e.g., PDF, Word, Text).
+Example:
+
+
+interface Document {
+    void open();
+    void save();
+}
+
+class PDFDocument implements Document {
+    @Override
+    public void open() {
+        System.out.println("Opening PDF document.");
+    }
+
+    @Override
+    public void save() {
+        System.out.println("Saving PDF document.");
+    }
+}
+
+class WordDocument implements Document {
+    @Override
+    public void open() {
+        System.out.println("Opening Word document.");
+    }
+
+    @Override
+    public void save() {
+        System.out.println("Saving Word document.");
+    }
+}
+
+
+interface DocumentFactory {
+    Document createDocument();
+}
+
+
+class PDFDocumentFactory implements DocumentFactory {
+    @Override
+    public Document createDocument() {
+        return new PDFDocument();
+    }
+}
+
+class WordDocumentFactory implements DocumentFactory {
+    @Override
+    public Document createDocument() {
+        return new WordDocument();
+    }
+}
+
+
+public class Main {
+    public static void main(String[] args) {
+        DocumentFactory pdfFactory = new PDFDocumentFactory();
+        Document pdf = pdfFactory.createDocument();
+        pdf.open();
+        pdf.save();
+
+        DocumentFactory wordFactory = new WordDocumentFactory();
+        Document word = wordFactory.createDocument();
+        word.open();
+        word.save();
+    }
+}
+b. Singleton Pattern
+Use Case: A Database Connection Pool that ensures only one instance manages all database connections.
+Example:
+class DatabaseConnection {
+    private static DatabaseConnection instance;
+
+    private DatabaseConnection() {
+        System.out.println("Database connection initialized.");
+    }
+
+    public static synchronized DatabaseConnection getInstance() {
+        if (instance == null) {
+            instance = new DatabaseConnection();
+        }
+        return instance;
+    }
+
+    public void query(String sql) {
+        System.out.println("Executing query: " + sql);
+    }
+}
+
+
+public class Main {
+    public static void main(String[] args) {
+        DatabaseConnection db1 = DatabaseConnection.getInstance();
+        db1.query("SELECT * FROM users");
+
+        DatabaseConnection db2 = DatabaseConnection.getInstance();
+        db2.query("SELECT * FROM products");
+    }
+}
+3. Structural Design Patterns (2 Use Cases)
+a. Adapter Pattern
+Use Case: A Legacy Payment System Adapter that allows new code to work with an old payment API.
+
+class LegacyPaymentSystem {
+    public void processPayment(double amount) {
+        System.out.printf("Legacy system processed payment: $%.2f\n", amount);
+    }
+}
+
+
+interface PaymentProcessor {
+    void pay(double amount);
+}
+
+
+class LegacyPaymentAdapter implements PaymentProcessor {
+    private LegacyPaymentSystem legacySystem = new LegacyPaymentSystem();
+
+    @Override
+    public void pay(double amount) {
+        legacySystem.processPayment(amount);
+    }
+}
+
+// Main
+public class Main {
+    public static void main(String[] args) {
+        PaymentProcessor processor = new LegacyPaymentAdapter();
+        processor.pay(100.00);
+    }
+}
+
+b. Decorator Pattern
+Use Case: A Coffee Shop where you can dynamically add ingredients (e.g., milk, sugar) to a coffee order.
+Example:
+// Component Interface
+interface Coffee {
+    double getCost();
+    String getDescription();
+}
+
+// Concrete Component
+class SimpleCoffee implements Coffee {
+    @Override
+    public double getCost() {
+        return 2.0;
+    }
+
+    @Override
+    public String getDescription() {
+        return "Simple coffee";
+    }
+}
+
+// Decorator
+abstract class CoffeeDecorator implements Coffee {
+    protected Coffee coffee;
+
+    public CoffeeDecorator(Coffee coffee) {
+        this.coffee = coffee;
+    }
+
+    @Override
+    public double getCost() {
+        return coffee.getCost();
+    }
+
+    @Override
+    public String getDescription() {
+        return coffee.getDescription();
+    }
+}
+
+// Concrete Decorators
+class MilkDecorator extends CoffeeDecorator {
+    public MilkDecorator(Coffee coffee) {
+        super(coffee);
+    }
+
+    @Override
+    public double getCost() {
+        return super.getCost() + 0.5;
+    }
+
+    @Override
+    public String getDescription() {
+        return super.getDescription() + ", milk";
+    }
+}
+
+class SugarDecorator extends CoffeeDecorator {
+    public SugarDecorator(Coffee coffee) {
+        super(coffee);
+    }
+
+    @Override
+    public double getCost() {
+        return super.getCost() + 0.2;
+    }
+
+    @Override
+    public String getDescription() {
+        return super.getDescription() + ", sugar";
+    }
+}
+
+// Main
+public class Main {
+    public static void main(String[] args) {
+        Coffee coffee = new SimpleCoffee();
+        System.out.println(coffee.getDescription() + " Cost: $" + coffee.getCost());
+
+        coffee = new MilkDecorator(coffee);
+        System.out.println(coffee.getDescription() + " Cost: $" + coffee.getCost());
+
+        coffee = new SugarDecorator(coffee);
+        System.out.println(coffee.getDescription() + " Cost: $" + coffee.getCost());
+    }
+}
